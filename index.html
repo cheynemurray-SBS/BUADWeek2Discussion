@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discussion: The IT Interaction Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --surface:#f4f5f7; --surface-2:#eceef1; --ink:#1d1f24; --muted:#5b6470;
+  --line:#d9dce1; --maroon:#8c1d2c; --maroon-soft:#f6e9eb; --on-maroon:#ffffff;
+  --seg1:#8c1d2c; --seg2:#a8394a; --seg3:#5b6470; --seg4:#7b8591; --seg5:#b98a3e; --seg6:#9a6f2c; --seg7:#3d4651;
+  --ok:#2f6b4f;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 "Public Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:"Newsreader",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.15;margin:0}
+a{color:var(--maroon)}
+:focus-visible{outline:3px solid var(--maroon);outline-offset:2px;border-radius:4px}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.25rem}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:1rem;height:56px;overflow-x:auto;scrollbar-width:none}
+.nav .wrap::-webkit-scrollbar{display:none}
+.nav .course{font-weight:700;color:var(--maroon);white-space:nowrap;font-size:.9rem}
+.nav a.l{color:var(--muted);text-decoration:none;font-size:.9rem;white-space:nowrap;padding:.25rem 0}
+.nav a.l:hover{color:var(--ink)}
+.nav .prog{margin-left:auto;white-space:nowrap;font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:.5rem}
+.nav .prog .bar{width:72px;height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.nav .prog .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+
+/* hero */
+header.hero{padding:3.5rem 0 2.5rem;border-bottom:1px solid var(--line)}
+.kicker{color:var(--maroon);font-weight:600;font-size:.95rem;margin:0 0 .75rem}
+.hero h1{font-size:clamp(2.1rem,5vw,3.4rem);max-width:16ch;letter-spacing:-.01em}
+.hero p.lede{font-size:1.15rem;color:var(--muted);max-width:60ch;margin:1.25rem 0 2rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.facts div{background:var(--bg);padding:1rem 1.1rem}
+.facts dt{font-size:.82rem;color:var(--muted);margin-bottom:.2rem}
+.facts dd{margin:0;font-weight:600}
+
+section{padding:3rem 0;border-bottom:1px solid var(--line)}
+section h2{font-size:clamp(1.6rem,3.2vw,2.1rem);margin-bottom:.6rem}
+section > .wrap > p.intro{color:var(--muted);max-width:62ch;margin:0 0 1.75rem}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem}
+.rule{border-left:3px solid var(--maroon);padding:.2rem 0 .2rem 1rem}
+.rule h3{font-family:"Public Sans",system-ui,sans-serif;font-size:1rem;font-weight:700;margin-bottom:.35rem}
+.rule ul{margin:0;padding-left:1.1rem;color:var(--ink)}
+.rule li{margin:.2rem 0}
+.honesty{margin-top:2rem;background:var(--maroon-soft);border-radius:10px;padding:1.25rem 1.4rem}
+.honesty strong{color:var(--maroon)}
+code,.file{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.9em;background:var(--surface);padding:.1em .4em;border-radius:4px;word-break:break-all}
+
+/* issues tabs */
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.tab{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:.55rem 1.1rem;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--maroon);border-color:var(--maroon);color:var(--on-maroon)}
+.panel{background:var(--surface);border-radius:12px;padding:1.6rem 1.6rem 1.4rem}
+.panel[hidden]{display:none}
+.panel h3{font-size:1.5rem;margin-bottom:.75rem}
+.panel .ctx{max-width:65ch}
+.panel .task{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line);max-width:65ch}
+.args{display:grid;gap:.75rem;margin:1rem 0 0}
+.arg{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem}
+.arg b{color:var(--maroon)}
+
+/* points bar */
+.pts{margin:0 0 2rem}
+.pts .bar{display:flex;height:56px;border-radius:10px;overflow:hidden;gap:2px}
+.pts button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.95rem;transition:filter .2s,transform .2s}
+.pts button:hover,.pts button:focus-visible{filter:brightness(1.12)}
+.pts button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.pts .legend{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-top:.5rem}
+
+/* components */
+.comp{border:1px solid var(--line);border-radius:12px;margin-bottom:.9rem;background:var(--bg);overflow:hidden}
+.comp summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;padding:1.1rem 1.25rem}
+.comp summary::-webkit-details-marker{display:none}
+.comp .n{width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:1.2rem;color:#fff}
+.comp .t{font-weight:700;font-size:1.05rem}
+.comp .t small{display:block;font-weight:400;color:var(--muted);font-size:.9rem}
+.comp .p{font-weight:700;white-space:nowrap}
+.comp .p::after{content:"";display:inline-block;width:.5rem;height:.5rem;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);margin-left:.9rem;transition:transform .2s}
+.comp[open] .p::after{transform:rotate(-135deg) translateY(-1px)}
+.comp .body{padding:0 1.25rem 1.4rem 4.45rem;max-width:calc(65ch + 4.45rem)}
+.comp .body ul{padding-left:1.1rem;margin:.4rem 0}
+.comp .body li{margin:.25rem 0}
+.comp .ex{background:var(--surface);border-radius:8px;padding:.85rem 1rem;margin:.9rem 0 0;font-size:.95rem}
+.comp .ex b{display:block;font-size:.82rem;color:var(--muted);font-weight:600;margin-bottom:.2rem}
+.comp.flash{box-shadow:0 0 0 3px var(--maroon)}
+@media (max-width:600px){.comp .body{padding-left:1.25rem}}
+
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:.9rem 0;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:.65rem .8rem;border-bottom:1px solid var(--line)}
+th{background:var(--surface);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.vt{min-width:760px}
+
+/* rubric */
+.bands{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem;margin-top:1.5rem}
+.band{border-radius:10px;padding:1rem 1.1rem;background:var(--surface)}
+.band .r{font-family:"Newsreader",Georgia,serif;font-size:1.5rem;font-weight:600}
+.band .g{font-size:.85rem;color:var(--muted);margin-bottom:.35rem}
+.band p{margin:0;font-size:.92rem}
+.band.top{background:var(--maroon-soft)}
+.band.top .r{color:var(--maroon)}
+
+/* mistakes */
+.mist{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mist div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:1.5rem;padding:1rem 1.25rem;border-bottom:1px solid var(--line)}
+.mist div:last-child{border-bottom:0}
+.mist div:nth-child(odd){background:var(--surface)}
+.mist b{font-weight:600}
+.mist span{color:var(--muted)}
+@media (max-width:600px){.mist div{grid-template-columns:1fr;gap:.25rem}}
+
+/* checklist */
+.check{display:grid;gap:.5rem;max-width:720px}
+.check label{display:flex;gap:.85rem;align-items:flex-start;padding:.75rem 1rem;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:background .2s,border-color .2s}
+.check input{appearance:none;flex:none;width:1.3rem;height:1.3rem;margin:.1rem 0 0;border:2px solid var(--muted);border-radius:5px;display:grid;place-items:center;cursor:pointer}
+.check input:checked{background:var(--ok);border-color:var(--ok)}
+.check input:checked::after{content:"";width:.35rem;height:.65rem;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.check label:has(input:checked){background:var(--surface);border-color:transparent}
+.check label:has(input:checked) span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.check .sub{margin-left:2.15rem}
+.checkhead{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.checkhead .count{font-weight:700}
+.btn{font:inherit;font-weight:600;font-size:.9rem;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:.4rem .9rem;cursor:pointer}
+.btn:hover{color:var(--ink);border-color:var(--muted)}
+.done-msg{color:var(--ok);font-weight:600}
+
+/* tips & resources */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem}
+.two h3{font-size:1.3rem;margin-bottom:.6rem}
+.two ul{padding-left:1.1rem;margin:0}
+.two li{margin:.35rem 0}
+.do{display:grid;gap:.6rem;margin-top:.5rem}
+.do div{font-size:.95rem;padding:.7rem .9rem;border-radius:8px;background:var(--surface)}
+.do s{color:var(--muted)}
+
+.panel ul{margin:.6rem 0 0;padding-left:1.1rem;max-width:65ch}
+.panel li{margin:.25rem 0}
+.qs{counter-reset:q;list-style:none;padding:0;margin:0;display:grid;gap:.5rem;max-width:760px}
+.qs li{counter-increment:q;display:grid;grid-template-columns:2rem 1fr;gap:.5rem;padding:.7rem 1rem;border:1px solid var(--line);border-radius:10px}
+.qs li::before{content:counter(q);font-family:"Newsreader",Georgia,serif;font-weight:600;color:var(--maroon);font-size:1.15rem;line-height:1.4}
+.qs a{color:var(--muted);font-size:.85rem;white-space:nowrap;margin-left:.4rem}
+footer{padding:2.5rem 0 3rem;color:var(--muted);font-size:.9rem}
+@media print{.nav,.btn{display:none}.comp .body{display:block}details>*{display:block}}
+[hidden]{display:none!important}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stmt{font-family:"Newsreader",Georgia,serif;font-size:clamp(1.5rem,3.4vw,2.2rem);line-height:1.3;margin:1.2rem 0 2rem;padding:1.2rem 1.5rem;border-left:5px solid var(--maroon);background:var(--maroon-soft);border-radius:0 12px 12px 0;max-width:34ch}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.side{font:inherit;color:var(--ink);border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:1.3rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.25rem;transition:border-color .2s,background .2s,transform .15s}
+.side:hover{transform:translateY(-2px)}
+.side .sic{font-size:2rem}.side b{font-family:"Newsreader",Georgia,serif;font-size:1.5rem}.side small{color:var(--muted)}
+.side.agree[aria-pressed="true"]{border-color:var(--ok);background:#e8f2ec}
+.side.disagree[aria-pressed="true"]{border-color:var(--maroon);background:var(--maroon-soft)}
+.sidepanel{margin-top:1rem;border-radius:12px;padding:1.2rem 1.4rem;animation:pop .35s ease both;border-left:5px solid var(--c)}
+.sidepanel:empty{display:none}
+.sidepanel.agree{--c:var(--ok);background:#f2f8f4}.sidepanel.disagree{--c:var(--maroon);background:#fbf4f5}
+.sidepanel h3{font-size:1.3rem;margin-bottom:.4rem}
+.sidepanel ul{margin:0;padding-left:1.1rem}.sidepanel li{margin:.3rem 0;animation:pop .35s ease both}
+.sidepanel .q{margin:.7rem 0 0}.sidepanel .q b{color:var(--c)}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;margin-top:1.8rem}
+.steps3 > div{border:1px solid var(--line);border-radius:12px;padding:1.1rem}
+.steps3 .sn{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--maroon);color:#fff;font-weight:700}
+.steps3 h3{font-family:"Public Sans",system-ui,sans-serif;font-size:1.05rem;font-weight:700;margin:.6rem 0 .3rem}.steps3 p{margin:0;color:var(--muted)}
+.activity{border:1px solid var(--line);border-radius:12px;padding:1.2rem 1.3rem}
+.ahead{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.ahead h3{font-size:1.3rem}
+.wc{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.wc.ok{color:var(--ok)}.wc.over{color:var(--maroon)}.wc.under{color:var(--seg5)}
+.meter{position:relative;height:10px;background:var(--surface-2);border-radius:5px;margin:1rem 0 1.6rem}
+.meter .zone{position:absolute;left:50%;width:33.3%;top:0;bottom:0;background:#d7e9de;border-radius:2px}
+.meter .fillb{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--seg5);border-radius:5px;transition:width .2s,background .2s}
+.meter .fillb.ok{background:var(--ok)}.meter .fillb.over{background:var(--maroon)}
+.meter span{position:absolute;top:14px;font-size:.75rem;color:var(--muted);transform:translateX(-50%)}
+.t150{left:50%}.t250{left:83.3%}
+.ta{width:100%;min-height:220px;font:inherit;padding:.9rem 1rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.ta.sm{min-height:110px;margin-top:.7rem}
+.ta:focus{outline:3px solid var(--maroon);outline-offset:1px}
+.pchecks{display:grid;gap:.35rem;margin-top:.8rem}
+.pchecks label{display:flex;gap:.6rem;align-items:center;cursor:pointer;font-size:.95rem}
+.pchecks input{accent-color:var(--ok);width:1.1rem;height:1.1rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:.8rem;flex-wrap:wrap}
+.fb{font-weight:600;color:var(--muted);font-size:.93rem}.fb.good{color:var(--ok)}.fb.bad{color:var(--maroon)}
+.rise{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+@media (max-width:600px){.rise{grid-template-columns:repeat(2,1fr)}}
+.riseb{font:inherit;color:var(--ink);border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:.9rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.3rem;transition:background .2s,border-color .2s}
+.rl{display:inline-grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:10px;background:var(--maroon-soft);color:var(--maroon);font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:1.4rem}
+.riseb[aria-pressed="true"]{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.riseb[aria-pressed="true"] .rl{background:#fff}
+.risepanel{margin-top:.8rem;background:var(--surface);border-radius:12px;padding:1.1rem 1.3rem;animation:pop .3s ease both}
+.risepanel h3{font-size:1.3rem;display:flex;align-items:center;gap:.6rem;margin-bottom:.3rem}
+.risepanel p{margin:.3rem 0 0}.starter{font-style:italic}.starter b{font-style:normal;color:var(--maroon)}
+.replies{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+@media (max-width:720px){.replies{grid-template-columns:1fr}.sides{grid-template-columns:1fr}}
+.howgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+.how{border:1px solid var(--line);border-radius:12px;padding:1.2rem 1.3rem}
+.how h3{font-size:1.3rem;margin-bottom:.5rem}
+.how ol{margin:0;padding:0;list-style:none;counter-reset:h}
+.how li{counter-increment:h;display:grid;grid-template-columns:1.8rem 1fr;gap:.5rem;padding:.45rem 0;border-bottom:1px solid var(--line)}
+.how li:last-child{border-bottom:0}
+.how li::before{content:counter(h);display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--surface-2);font-weight:700;font-size:.8rem}
+.dates{display:flex;align-items:center;gap:1rem;margin-top:2rem;flex-wrap:wrap}
+.date{display:flex;align-items:center;gap:1rem;border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem;flex:1 1 260px}
+.date > div{display:flex;flex-direction:column}.date > div span{color:var(--muted);font-size:.9rem}
+.dd{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:3.6rem;border-radius:10px;padding:.4rem;color:#fff;font-size:.75rem;font-weight:700;text-transform:uppercase;line-height:1.1}
+.dd b{font-family:"Newsreader",Georgia,serif;font-size:1.8rem}.dd small{font-size:.7rem}
+.d1 .dd{background:var(--maroon)}.d2 .dd{background:var(--seg5)}
+.dline{flex:0 0 40px;height:3px;background:var(--line);border-radius:2px}
+@media (max-width:640px){.dline{display:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Discussion sections">
+  <div class="wrap">
+    <span class="course">Discussion</span>
+    <a class="l" href="#prompt">Prompt</a>
+    <a class="l" href="#draft">Draft your post</a>
+    <a class="l" href="#rise">Replies</a>
+    <a class="l" href="#how">How to post</a>
+    <span class="prog" aria-live="polite"><span class="bar"><i id="navbar"></i></span><span id="navcount">0 of 3</span></span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Discussion: The IT Interaction Model</p>
+    <h1>Agree or disagree?</h1>
+    <blockquote class="stmt">“The IT interaction model is useful in order to generate organizational value in envisioning and implementing IS projects.”</blockquote>
+    <dl class="facts">
+      <div><dt>Original post due</dt><dd>Thu, Jan 21</dd></div>
+      <div><dt>Replies due</dt><dd>Sun, Jan 24</dd></div>
+      <div><dt>Points</dt><dd>10</dd></div>
+      <div><dt>Length</dt><dd>Post 150–250 words · replies 50 max</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main>
+<section id="prompt">
+  <div class="wrap">
+    <h2>Take a position</h2>
+    <p class="intro">Decide whether you agree or disagree with the statement, then justify your position with concrete examples from your organization. Pick a side to see how to build your case.</p>
+    <div class="sides" role="group" aria-label="Choose a position">
+      <button type="button" class="side agree" aria-pressed="false" data-s="agree"><span class="sic">👍</span><b>I agree</b><small>The model helps create value</small></button>
+      <button type="button" class="side disagree" aria-pressed="false" data-s="disagree"><span class="sic">👎</span><b>I disagree</b><small>The model falls short in practice</small></button>
+    </div>
+    <div class="sidepanel" id="sidepanel" aria-live="polite"></div>
+
+    <div class="steps3">
+      <div><span class="sn">1</span><h3>Describe your organization</h3><p>Briefly, so everyone in the course understands the context of your position.</p></div>
+      <div><span class="sn">2</span><h3>State your position</h3><p>Agree or disagree, clearly, in your first sentence or two.</p></div>
+      <div><span class="sn">3</span><h3>Justify it</h3><p>Use concrete examples from your organization, not general claims.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="draft">
+  <div class="wrap">
+    <h2>Draft your post</h2>
+    <p class="intro">Write here to check your length, then copy it into the discussion. Your draft stays in this browser only and isn’t submitted.</p>
+    <div class="activity">
+      <div class="ahead"><h3>Original post</h3><span class="wc" id="wc1">0 words</span></div>
+      <div class="meter" aria-hidden="true"><i class="zone"></i><i class="fillb" id="m1"></i><span class="t150">150</span><span class="t250">250</span></div>
+      <textarea id="post" class="ta" placeholder="My organization is… I agree/disagree that the IT interaction model… For example…"></textarea>
+      <div class="pchecks" id="pchecks">
+        <label><input type="checkbox" data-k="org"><span>I described my organization briefly</span></label>
+        <label><input type="checkbox" data-k="pos"><span>I clearly stated whether I agree or disagree</span></label>
+        <label><input type="checkbox" data-k="ex"><span>I used concrete examples from my organization</span></label>
+      </div>
+      <div class="row"><span class="fb" id="fb1" aria-live="polite"></span><button class="btn" type="button" data-copy="post">Copy my post</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="rise">
+  <div class="wrap">
+    <h2>Reply to at least two classmates</h2>
+    <p class="intro">Keep each reply to 50 words or fewer, and use the <a href="https://static1.squarespace.com/static/502c5d7e24aca01df4766eb3/t/582ca65915d5db470077ce05/1479321178144/RISE_rubric-peer.pdf" target="_blank" rel="noopener">RISE Model for Meaningful Feedback</a> to guide what you say. Select a step to see a sentence starter.</p>
+    <div class="rise" id="risebtns"></div>
+    <div class="risepanel" id="risepanel" aria-live="polite"></div>
+
+    <div class="replies">
+      <div class="activity">
+        <div class="ahead"><h3>Reply 1</h3><span class="wc" id="wc2">0 / 50 words</span></div>
+        <textarea id="r1" class="ta sm" placeholder="Reply to your first classmate…"></textarea>
+        <div class="row"><span class="fb" id="fb2"></span><button class="btn" type="button" data-copy="r1">Copy</button></div>
+      </div>
+      <div class="activity">
+        <div class="ahead"><h3>Reply 2</h3><span class="wc" id="wc3">0 / 50 words</span></div>
+        <textarea id="r2" class="ta sm" placeholder="Reply to your second classmate…"></textarea>
+        <div class="row"><span class="fb" id="fb3"></span><button class="btn" type="button" data-copy="r2">Copy</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How to post</h2>
+    <div class="howgrid">
+      <div class="how">
+        <h3>📝 Add your post</h3>
+        <ol>
+          <li><span>Click <b>Add a New Discussion Topic</b>.</span></li>
+          <li><span>Type a subject.</span></li>
+          <li><span>Type your response in the <b>Message</b> text box.</span></li>
+          <li><span>Click <b>Post to forum</b> to submit your response.</span></li>
+        </ol>
+      </div>
+      <div class="how">
+        <h3>💬 Post replies</h3>
+        <ol>
+          <li><span>Click the discussion thread you’d like to respond to.</span></li>
+          <li><span>Click <b>Reply</b>.</span></li>
+          <li><span>Enter your response in the <b>Message</b> text box.</span></li>
+          <li><span>Click <b>Post to forum</b>.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="dates">
+      <div class="date d1"><span class="dd">Thu<br><b>21</b><small>Jan</small></span><div><b>Original post</b><span>150–250 words, with your organization, position, and examples</span></div></div>
+      <div class="dline" aria-hidden="true"></div>
+      <div class="date d2"><span class="dd">Sun<br><b>24</b><small>Jan</small></span><div><b>Two replies</b><span>50 words max each, using RISE</span></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">University of Redlands School of Business and Society. Discussion: The IT Interaction Model, Professor Murray. Questions: <a href="mailto:cheyne_murray@redlands.edu">cheyne_murray@redlands.edu</a></div>
+</footer>
+
+<script>
+(function(){
+  const KEY='disc-itmodel';
+  let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){st={};}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  const words=s=>(s.trim().match(/\S+/g)||[]).length;
+  function progress(){const d=[st.postOk,st.r1Ok,st.r2Ok].filter(Boolean).length;document.getElementById('navcount').textContent=d+' of 3';document.getElementById('navbar').style.width=(d/3*100)+'%';save();}
+
+  // sides
+  const SIDE={
+    agree:{h:'Building the “agree” case',p:['Show where your organization used the model’s pieces well: a clear strategy, a sound build/buy/cloud choice, a careful deployment, and attention to adoption.','Point to the value that resulted: efficiency, effectiveness, innovation, or survival.','Explain how thinking about the organization and the environment, not just the technology, made the difference.'],q:'Where did considering people, processes, and the external environment lead to a better outcome?'},
+    disagree:{h:'Building the “disagree” case',p:['Show where the model didn’t match reality in your organization: decisions made for political, budget, or vendor reasons rather than strategy.','Explain what the model leaves out, or where it was too slow or abstract to guide a real project.','Suggest what would have worked better, so your critique is constructive.'],q:'Where did a project create value (or fail) for reasons the model doesn’t capture?'}
+  };
+  const sp=document.getElementById('sidepanel');
+  document.querySelectorAll('.side').forEach(b=>b.addEventListener('click',()=>{st.side=b.dataset.s;paintSide();save();}));
+  function paintSide(){document.querySelectorAll('.side').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.side));
+    if(!st.side){sp.innerHTML='';return;}const s=SIDE[st.side];
+    sp.className='sidepanel '+st.side;sp.innerHTML='<h3>'+s.h+'</h3><ul>'+s.p.map((x,i)=>'<li style="animation-delay:'+(i*.08)+'s">'+x+'</li>').join('')+'</ul><p class="q"><b>Ask yourself:</b> '+s.q+'</p><p class="muted" style="margin:.6rem 0 0;font-size:.9rem">Either side can earn full credit. What matters is a clear position and concrete examples.</p>';}
+  paintSide();
+
+  // post draft
+  const post=document.getElementById('post'),wc1=document.getElementById('wc1'),m1=document.getElementById('m1'),fb1=document.getElementById('fb1');
+  const pc=[...document.querySelectorAll('#pchecks input')];st.pc=st.pc||{};
+  post.value=st.post||'';pc.forEach(c=>{c.checked=!!st.pc[c.dataset.k];c.addEventListener('change',()=>{st.pc[c.dataset.k]=c.checked;paintPost();});});
+  function paintPost(){const n=words(post.value);st.post=post.value;
+    wc1.textContent=n+(n===1?' word':' words');
+    const ok=n>=150&&n<=250;wc1.className='wc '+(n===0?'':ok?'ok':n>250?'over':'under');
+    m1.style.width=Math.min(100,n/300*100)+'%';m1.className='fillb '+(ok?'ok':n>250?'over':'');
+    const all=pc.every(c=>c.checked);
+    fb1.textContent=n===0?'':n<150?(150-n)+' more words to reach the minimum.':n>250?'Trim '+(n-250)+' words to stay under 250.':all?'Ready to post.':'Good length. Check the three boxes before you post.';
+    fb1.className='fb '+(ok&&all?'good':n>250?'bad':'');
+    st.postOk=ok&&all;progress();}
+  post.addEventListener('input',paintPost);paintPost();
+
+  // replies
+  [['r1','wc2','fb2','r1Ok'],['r2','wc3','fb3','r2Ok']].forEach(([id,w,f,k])=>{
+    const t=document.getElementById(id);t.value=st[id]||'';
+    function p(){const n=words(t.value);st[id]=t.value;const el=document.getElementById(w);el.textContent=n+' / 50 words';el.className='wc '+(n===0?'':n<=50?'ok':'over');
+      document.getElementById(f).textContent=n>50?'Trim '+(n-50)+' words.':'';document.getElementById(f).className='fb bad';st[k]=n>0&&n<=50;progress();}
+    t.addEventListener('input',p);p();});
+
+  // copy
+  document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.copy);
+    const done=()=>{const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1400);};
+    if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(done,()=>{t.select();document.execCommand('copy');done();});else{t.select();document.execCommand('copy');done();}}));
+
+  // RISE
+  const R=[['R','Reflect','Think about what your classmate wrote and share what it made you consider.','“Your example of… made me think about…”'],
+           ['I','Inquire','Ask a question that helps them clarify or go deeper.','“How did your team decide…?” or “What happened when…?”'],
+           ['S','Suggest','Offer a specific idea that could strengthen their argument or their project.','“You might also consider…” or “Have you thought about…?”'],
+           ['E','Elevate','Push the thinking further by connecting it to a bigger idea or new possibility.','“This could go further if…” or “It connects to… from the reading.”']];
+  const rb=document.getElementById('risebtns'),rp=document.getElementById('risepanel');
+  R.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.className='riseb';b.innerHTML='<span class="rl">'+r[0]+'</span><b>'+r[1]+'</b>';b.addEventListener('click',()=>showR(i));rb.appendChild(b);});
+  function showR(i){[...rb.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));const r=R[i];
+    rp.innerHTML='<h3><span class="rl">'+r[0]+'</span> '+r[1]+'</h3><p>'+r[2]+'</p><p class="starter"><b>Try:</b> '+r[3]+'</p>';}
+  showR(0);
+})();
+</script>
+</body>
+</html>
